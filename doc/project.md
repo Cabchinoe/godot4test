@@ -57,6 +57,7 @@
 Boot.tscn ──► MainMenu.tscn ──► CommandCenter.tscn（前哨指挥台）
 									├── Battlefield.tscn   战场（搜打撤）
 									├── Warehouse.tscn     仓库工作台
+									├── Factory.tscn       工厂二合棋盘
 									├── TradingPost.tscn   交易行
 									└── Base.tscn          旧版基地场景
 ```
@@ -65,10 +66,11 @@ Boot.tscn ──► MainMenu.tscn ──► CommandCenter.tscn（前哨指挥台
 |---|---|---|
 | `Boot.tscn` | `Script/boot.gd` | 启动场景：加载 `ItemDB`（`conf/items`）与 `EnemyDB`（`conf/enemies.json`），再跳转主菜单。**随机播 `bgm_boot_a` / `bgm_boot_b` 之一** |
 | `MainMenu.tscn` | `Script/main_menu.gd` | 主菜单：随机背景、开始新游戏、继续游戏、存读档界面。**保留启动曲继续放**（从战场/指挥中心回来则 `stop()`） |
-| `CommandCenter.tscn` | `Script/command_center.gd` | 前哨指挥台：本地时间、信用点/辉石碎片展示、卡片入口。战斗、仓库、交易行已接入；温室／工厂／特勤处卡片已预留但未接场景。**BGM `bgm_main_menu`** |
+| `CommandCenter.tscn` | `Script/command_center.gd` | 前哨指挥台：战斗、仓库、交易行与工厂已接入；温室／特勤处卡片尚未接场景。**BGM `bgm_main_menu`** |
 | `Battlefield.tscn` | `Script/battlefield.gd` | 战场场景：回合制战棋、行动点、战斗遮罩、敌方行动演出、撤离结算。`_ready` 里 `BgmPlayer.play(&"bgm_battlefield")`，**战场播战场曲** |
 | `Base.tscn` | `Script/base.gd` | 旧版基地场景，保留移动与存读档入口 |
 | `Warehouse.tscn` | `Script/inventory/warehouse.gd` | 仓库工作台：容器拖拽、装备与武器配件 |
+| `Factory.tscn` | `Script/inventory/factory_screen.gd` | 工厂：仓库/生产区拖拽和双击转移、右键物资包产出、同级二合与路径展示 |
 | `TradingPost.tscn` | `Script/trading_post.gd` | 交易行：仅售 Lv1 基础品，用于补缺防卡关 |
 
 自动加载（`project.godot`）：`ItemDB`、`SaveManager`、`EnemyDB`、`UiSfx`、`BgmPlayer`。
@@ -151,7 +153,7 @@ Battlefield (Node2D, y_sort_enabled = true, Script/battlefield.gd)
 
 | 脚本 | 职责 |
 |---|---|
-| `Script/save/save_manager.gd` | 10 个存档槽位读写、版本迁移、当前存档缓存（自动加载） |
+| `Script/save/save_manager.gd` | 10 个常规槽位、自动存档、版本迁移、当前存档缓存（自动加载） |
 | `Script/save/save_data.gd` / `player_save_data.gd` / `inventory_save_data.gd` / `quest_save_data.gd` / `story_save_data.gd` / `save_provider.gd` | 存档数据模型与场景侧 Provider |
 | `Script/boot.gd` / `main_menu.gd` / `command_center.gd` / `trading_post.gd` | 启动、主菜单、前哨指挥台、交易行 |
 | `Script/audio/bgm_player.gd` | BGM 播放系统（autoload `BgmPlayer`）：循环播放 `Art/audio/bgm/` 下的 BGM，场景切换交叉淡化，同一 cue 不重播，`play_random()` 随机选曲 |
@@ -238,17 +240,18 @@ get_neighbors:
 
 ## 八、 物品、容器与存档
 
-### 1. 物品配置（`conf/items/*.json`，共 8 类 29 条）
+### 1. 物品配置（`conf/items/*.json`，共 9 类 95 条）
 
 | 文件 | 条数 | 类型 | 类型专属字段 |
 |---|---:|---|---|
 | `weapon.json` | 3 | `WEAPON` | `subtype`、`range`、`attack_power`、`attack_cost`、`attachment_slots` |
 | `weapon_attachment.json` | 4 | `WEAPON_ATTACHMENT` | `slot`、`compatible_weapon_ids`、`stat_modifiers` |
-| `armor.json` | 3 | `ARMOR` | `defense`、`can_equip` |
+| `armor.json` | 4 | `ARMOR` | `defense`、`can_equip` |
 | `helmet.json` | 8 | `HELMET` | `defense`、`can_equip` |
 | `backpack.json` | 4 | `BACKPACK` | `battle_grid_width`、`battle_grid_height`、`can_equip` |
-| `consumable.json` | 2 | `CONSUMABLE` | `battle_effect_id` |
-| `material.json` | 4 | `MATERIAL` | `merge_level` |
+| `consumable.json` | 16 | `CONSUMABLE` | `battle_effect_id` |
+| `material.json` | 25 | `MATERIAL` | `merge_level` |
+| `supply_package.json` | 30 | `SUPPLY_PACKAGE` | `merge_level` |
 | `collectible.json` | 1 | `COLLECTIBLE` | — |
 
 公共字段：`id`、`name`、`type`、`icon`、`description`、`price`、`merge_level`。`merge_level` 与 [inventory_background_colors.md](inventory_background_colors.md) 的 tier 色卡一致（无后缀按 Lv0 处理）。
@@ -256,17 +259,18 @@ get_neighbors:
 ### 2. 容器与物品实例（详见 [inventory_workbench_reuse_guide.md](inventory_workbench_reuse_guide.md)）
 
 - 物品实例由 `InventorySaveData.warehouse_items` 唯一持有，记录 `uid` / `id` / `position`；仓库默认 10×10（100 格）。
-- `position >= 0` 表示物品位于仓库格；`position = -1` 表示物品由装备、背包或配件容器引用，归属必须查 `operator_loadouts`。
+- `position >= 0` 表示物品位于仓库格；`position = -1` 表示物品由工厂、装备、背包或配件容器引用，归属必须查 `factory_items` 与 `operator_loadouts`。
+- 工厂格位映射存于 `factory_items`，初始 `factory_columns = 6`；物资包开启状态和剩余次数存于物品实例。
 - 装备四槽为 `weapon` / `helmet` / `armor` / `backpack`；背包内容按 `backpack_items[backpack_uid][位置] = uid` 保存。
 - 战场临时物资使用 `TemporaryContainer` 会话缓存，**不写入存档**，关闭搜索或战斗结束时丢弃未拾取实例。
-- 所有写操作必须经过 `WarehouseService` 并递增 `runtime_revision`；UI 不得直接修改存档字典。
+- 所有写操作必须经过 `WarehouseService` 或 `FactoryService` 并递增 `runtime_revision`；UI 不得直接修改存档字典。
 - 护甲与头盔带耐久：`max_armor` / `current_armor`，处于破损状态的装备不可参与二合（`can_merge_item`）。
 
 ### 3. 存档（`Script/save/`）
 
 | 项 | 内容 |
 |---|---|
-| 存档位置 | `user://saves/save.res`，共 10 个槽位 |
+| 存档位置 | `user://saves/slot_<id>/save.res`；10 个常规槽位，满时为未绑定槽位的新游戏追加自动存档，不覆盖已有存档 |
 | `SaveData`（version 5） | `slot_id`、`timestamp`、`days`、`player`、`inventory`、`quest`、`story` |
 | `PlayerSaveData`（version 4） | `operator_id`、`operator_level`、`experience`、`credits`、`owned_item_ids`、`equipped_item_ids`、`unlocked_flags` |
 | `InventorySaveData` | `warehouse_level`、`warehouse_items`、`operator_loadouts`、`initial_content_created`、`starter_content_version`、`runtime_revision` |
@@ -306,15 +310,16 @@ get_neighbors:
 - 敌人阵营：`EnemyDB` / `EnemySpawner` / `EnemyAI`。
 - 弹道与射程：`BulletRange` 的 DDA 检测与攻击范围高亮。
 - 相机拖拽平移、移动路径预览、攻击瞄准线、敌方阶段加速。
-- 物品系统：8 类配置、`ItemDB` 校验、图标 tier 背景色规范。
+- 物品系统：9 类配置、`ItemDB` 校验、图标 tier 背景色规范。
+- 工厂：六条二合谱系、物资包产出、仓库与工厂间转移、棋盘存档。
 - 仓库工作台：容器抽象、拖拽/双击规则、装备与武器配件、背包网格、护甲耐久与破损状态。
-- 存档系统：10 槽位、版本迁移、`SaveProvider` 机制。
+- 存档系统：10 个常规槽位及自动存档、版本迁移、`SaveProvider` 机制。
 - 场景与角色：主菜单、前哨指挥台、交易行；贝妮 `CharacterDefinition`（Lv1~Lv60）与【兔步敏捷】特性实现。
 
 ### 待开发
 
 - **战区搜打撤**：战斗与撤离核心流程已接入；后续扩展关卡、敌人、战利品与结果统计内容。
-- **基地生产**：温室种植、工厂二合棋盘、居民援助订单、特勤处（`CommandCenter` 卡片已预留）。
+- **基地生产**：温室种植、工厂任务扩建、居民援助订单、特勤处；资源包产出音效待制作。
 - **战斗深化**：距离档位与命中率/伤害、护甲耐久消耗、战术道具 `battle_effect_id` 效果。
 - **剧情与表现**：对话系统与立绘表情差分（`benny_face_<emotion>_01.png`）、贝妮战斗像素重制。
 - **经济与抽卡**：辉石碎片与共鸣池、订单声望体系。

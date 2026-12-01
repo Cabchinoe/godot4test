@@ -13,7 +13,7 @@
 		"name": "纺织线",
 		"type": "MATERIAL",
 		"icon": "res://Items/icons/material/material_textile_thread_01.png",
-		"description": "清洗、捻制后的基础纺织线，可在工厂二合为粗织布。",
+		"description": "清洗、捻制后的基础纺织线，可在工厂二合为加捻线束。",
 		"price": 18,
 		"merge_level": 1
 	},
@@ -76,7 +76,7 @@
 		"name": "耐磨帆布包",
 		"type": "MATERIAL",
 		"icon": "res://Items/icons/material/material_durable_canvas_pack_05.png",
-		"description": "修补中度受损掩体的耐磨帆布包，适合长线撤离；织物谱系材料的最高档。",
+		"description": "修补中度受损掩体的耐磨帆布包，适合长线撤离，可在工厂二合为模块化背包主体。",
 		"price": 288,
 		"merge_level": 5
 	},

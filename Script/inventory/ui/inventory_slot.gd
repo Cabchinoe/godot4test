@@ -10,6 +10,14 @@ signal drag_ended
 signal drop_hovered(position_index: int)
 signal drop_unhovered(position_index: int)
 
+class PackageIcon extends Control:
+	func _draw() -> void:
+		var color := Color(0.86, 0.96, 1.0)
+		draw_rect(Rect2(3.5, 5.5, 12.0, 9.0), color, false, 1.25)
+		draw_line(Vector2(3.5, 9.0), Vector2(15.5, 9.0), color, 1.1)
+		draw_line(Vector2(9.5, 5.5), Vector2(9.5, 9.0), color, 1.1)
+
+
 var position_index: int = -1
 var item_uid: String = ""
 var drag_enabled := true
@@ -17,9 +25,15 @@ var item_data: Dictionary = {}
 var is_selected := false
 var is_occupied := false
 var drop_highlighted := false
+var show_empty_border := false
+var suppress_double_click_activation := false
 var _style_cache: Dictionary = {}
 var _drag_data_overrides: Dictionary = {}
 var _armor_status_dot: Panel
+var _package_badge: Panel
+var _package_uses_badge: PanelContainer
+var _package_uses_label: Label
+var _suppress_activation := false
 
 
 func configure(p_position_index: int, item: Dictionary, selected: bool, p_drag_enabled: bool = true, p_drag_data_overrides: Dictionary = {}) -> void:
@@ -37,6 +51,9 @@ func configure(p_position_index: int, item: Dictionary, selected: bool, p_drag_e
 	add_theme_color_override("font_color", Color(0.88, 0.96, 1.0, 1.0))
 	_ensure_armor_status_dot()
 	_update_armor_status_dot(item)
+	if is_instance_valid(_package_badge):
+		_package_badge.visible = false
+		_package_uses_badge.visible = false
 	_refresh_style()
 	if item.is_empty():
 		text = ""
@@ -48,6 +65,11 @@ func configure(p_position_index: int, item: Dictionary, selected: bool, p_drag_e
 		icon = null
 		return
 	item_data = loaded_item_data as Dictionary
+	if str(item_data.get("type", "")) == "SUPPLY_PACKAGE":
+		_ensure_package_badges()
+		_package_badge.visible = true
+		_package_uses_badge.visible = true
+		_package_uses_label.text = str(maxi(0, FactoryService.get_remaining_uses(item)))
 	text = "L%d" % WarehouseService.get_merge_level(item_data)
 	var icon_path := str(item_data.get("icon", ""))
 	icon = load(icon_path) if not icon_path.is_empty() else null
@@ -56,7 +78,7 @@ func configure(p_position_index: int, item: Dictionary, selected: bool, p_drag_e
 
 
 func _ready() -> void:
-	pressed.connect(func() -> void: slot_activated.emit(position_index, item_uid))
+	pressed.connect(_on_pressed)
 	gui_input.connect(_on_gui_input)
 	mouse_exited.connect(func() -> void: drop_unhovered.emit(position_index))
 
@@ -95,9 +117,50 @@ func _update_armor_status_dot(item: Dictionary) -> void:
 	_armor_status_dot.add_theme_stylebox_override("panel", style)
 
 
+func _ensure_package_badges() -> void:
+	if is_instance_valid(_package_badge):
+		return
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.07, 0.1, 0.94)
+	style.border_color = Color(0.35, 0.65, 0.74, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	_package_badge = Panel.new()
+	_package_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_package_badge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_package_badge.offset_left = -22.0
+	_package_badge.offset_top = -22.0
+	_package_badge.offset_right = -3.0
+	_package_badge.offset_bottom = -3.0
+	_package_badge.add_theme_stylebox_override("panel", style)
+	add_child(_package_badge)
+	var icon := PackageIcon.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_package_badge.add_child(icon)
+	_package_uses_badge = PanelContainer.new()
+	_package_uses_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_package_uses_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_package_uses_badge.offset_left = -28.0
+	_package_uses_badge.offset_top = 3.0
+	_package_uses_badge.offset_right = -3.0
+	_package_uses_badge.offset_bottom = 21.0
+	_package_uses_badge.add_theme_stylebox_override("panel", style)
+	add_child(_package_uses_badge)
+	_package_uses_label = Label.new()
+	_package_uses_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_package_uses_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_package_uses_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_package_uses_label.add_theme_font_size_override("font_size", 11)
+	_package_uses_label.add_theme_color_override("font_color", Color(0.86, 0.96, 1.0))
+	_package_uses_badge.add_child(_package_uses_label)
+
+
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if item_uid.is_empty() or not drag_enabled:
 		return null
+	if suppress_double_click_activation:
+		_suppress_activation = true
 	var preview := TextureRect.new()
 	preview.custom_minimum_size = Vector2(48, 48)
 	preview.texture = icon
@@ -131,6 +194,8 @@ func set_drop_highlight(enabled: bool) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END:
 		drag_ended.emit()
+		if suppress_double_click_activation:
+			call_deferred("_clear_suppressed_activation")
 
 
 func _build_drag_data() -> Dictionary:
@@ -147,11 +212,25 @@ func _build_drag_data() -> Dictionary:
 
 
 func _on_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.double_click and not item_uid.is_empty():
-		item_double_clicked.emit(item_uid)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and event.double_click and not item_uid.is_empty():
+			if suppress_double_click_activation:
+				_suppress_activation = true
+			item_double_clicked.emit(item_uid)
+		elif not event.pressed and _suppress_activation:
+			call_deferred("_clear_suppressed_activation")
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and not item_uid.is_empty():
 		accept_event()
 		item_right_clicked.emit(item_uid, get_viewport().get_mouse_position())
+
+
+func _on_pressed() -> void:
+	if not _suppress_activation:
+		slot_activated.emit(position_index, item_uid)
+
+
+func _clear_suppressed_activation() -> void:
+	_suppress_activation = false
 
 
 func _refresh_style() -> void:
@@ -161,7 +240,7 @@ func _refresh_style() -> void:
 
 
 func _get_style(selected: bool, hovered: bool, occupied: bool) -> StyleBoxFlat:
-	var key := "%s_%s_%s" % [selected, hovered, occupied]
+	var key := "%s_%s_%s_%s" % [selected, hovered, occupied, show_empty_border]
 	if not _style_cache.has(key):
 		_style_cache[key] = _make_style(selected, hovered, occupied)
 	return _style_cache[key]
@@ -171,12 +250,12 @@ func _make_style(selected: bool, hovered: bool, occupied: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	if not occupied:
 		style.bg_color = Color(0.035, 0.09, 0.13, 0.78)
-		var border_width := 2 if selected else (1 if hovered else 0)
+		var border_width := 2 if selected else (1 if hovered or show_empty_border else 0)
 		style.border_width_left = border_width
 		style.border_width_top = border_width
 		style.border_width_right = border_width
 		style.border_width_bottom = border_width
-		style.border_color = Color(0.36, 0.88, 1.0, 1.0) if selected else Color(0.2, 0.48, 0.63, 0.85)
+		style.border_color = Color(0.36, 0.88, 1.0, 1.0) if selected else (Color(0.2, 0.46, 0.58, 0.8) if show_empty_border else Color(0.2, 0.48, 0.63, 0.85))
 		style.corner_radius_top_left = 4
 		style.corner_radius_top_right = 4
 		style.corner_radius_bottom_left = 4

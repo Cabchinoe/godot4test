@@ -24,6 +24,17 @@
 		"can_equip": true
 	},
 	{
+		"id": "armor_crystal_fiber_plate_07",
+		"name": "晶纤维防护板",
+		"type": "ARMOR",
+		"icon": "res://Items/icons/armor/armor_crystal_fiber_plate_07.png",
+		"description": "复合晶能纤维制成的防护板，是重型护甲的原料。",
+		"price": 1300,
+		"merge_level": 7,
+		"defense": 0,
+		"can_equip": false
+	},
+	{
 		"id": "armor_outpost_defense_08",
 		"name": "前哨防护护甲",
 		"type": "ARMOR",

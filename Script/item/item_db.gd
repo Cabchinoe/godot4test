@@ -9,6 +9,7 @@ const VALID_TYPES := {
 	"COLLECTIBLE": "收藏品",
 	"CONSUMABLE": "消耗品",
 	"WEAPON_ATTACHMENT": "武器配件",
+	"SUPPLY_PACKAGE": "物资包",
 }
 
 var _items: Dictionary = {}

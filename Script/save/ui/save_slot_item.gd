@@ -15,7 +15,7 @@ var slot_id: int = 0
 
 func setup(info: SlotInfo, p_read_only: bool = false) -> void:
 	slot_id = info.slot_id
-	slot_label.text = "槽位 %d" % (slot_id + 1)
+	slot_label.text = "自动存档 %d" % (slot_id - SaveManager.SLOT_COUNT + 1) if slot_id >= SaveManager.SLOT_COUNT else "槽位 %d" % (slot_id + 1)
 	if p_read_only:
 		save_btn.visible = false
 	if info.exists:

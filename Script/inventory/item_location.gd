@@ -2,6 +2,7 @@ class_name ItemLocation
 extends RefCounted
 
 const WAREHOUSE := &"warehouse"
+const FACTORY := &"factory"
 const BACKPACK := &"backpack"
 const EQUIPMENT := &"equipment"
 const WEAPON_ATTACHMENT := &"weapon_attachment"
@@ -29,6 +30,10 @@ static func warehouse(position: int) -> ItemLocation:
 	return ItemLocation.new(WAREHOUSE, "", position)
 
 
+static func factory(position: int) -> ItemLocation:
+	return ItemLocation.new(FACTORY, "", position)
+
+
 static func backpack(backpack_uid: String, position: int) -> ItemLocation:
 	return ItemLocation.new(BACKPACK, backpack_uid, position)
 
@@ -46,7 +51,7 @@ static func temporary(container_id: String, position: int) -> ItemLocation:
 
 
 func is_valid() -> bool:
-	if container_id == WAREHOUSE or container_id == BACKPACK or container_id == TEMPORARY:
+	if container_id == WAREHOUSE or container_id == FACTORY or container_id == BACKPACK or container_id == TEMPORARY:
 		return position >= 0
 	if container_id == EQUIPMENT or container_id == WEAPON_ATTACHMENT:
 		return not owner_id.is_empty() and not slot_id.is_empty()

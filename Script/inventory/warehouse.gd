@@ -283,6 +283,7 @@ func _render_grid() -> void:
 	var capacity := WarehouseService.get_grid_capacity(inventory)
 	while _grid_slot_nodes.size() < capacity:
 		var new_slot := InventorySlot.new()
+		new_slot.show_empty_border = true
 		new_slot.slot_activated.connect(_on_slot_activated)
 		new_slot.item_dropped.connect(_on_inventory_item_dropped)
 		new_slot.item_double_clicked.connect(_on_inventory_item_double_clicked)

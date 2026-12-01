@@ -94,6 +94,7 @@ default.item_pickup -> sfx_item_pickup
 | 非医疗消耗品使用 | 物品 `use_sfx` | 食物 / 口粮 / 热量餐包各一条；肾上腺素仍走 `sfx_item_adrenaline` |
 | 医疗消耗品使用 | 物品 `heal_sfx` | 7 个医疗物品各一条；生效后另接 `voice_heal` |
 | 二合成功 | `sfx_item_merge` | 按产出等级选 C 大调音高 |
+| 工厂物资包产出 | `factory_produce_textile/food/medical/armor/helmet/water` | 六条谱系分别预留 cue；绑定为空，后续制作音效 |
 | 容器开启 | `sfx_container_open` | 只保留开箱，不做 search / empty 独立音 |
 | 进入商店 | `sfx_shop_open` | 推门铃 + 商贩招呼 |
 | 商店购买成功 | `sfx_shop_buy` | 交易行 |

@@ -3,10 +3,11 @@ extends RefCounted
 
 const OPERATOR_ID := "benny"
 const EQUIPMENT_SLOTS := ["weapon", "helmet", "armor", "backpack"]
-const TYPE_ORDER := ["WEAPON", "HELMET", "ARMOR", "BACKPACK", "WEAPON_ATTACHMENT", "CONSUMABLE", "MATERIAL", "COLLECTIBLE"]
+const TYPE_ORDER := ["WEAPON", "HELMET", "ARMOR", "BACKPACK", "WEAPON_ATTACHMENT", "CONSUMABLE", "MATERIAL", "SUPPLY_PACKAGE", "COLLECTIBLE"]
 const INVENTORY_INDEX_SCRIPT := preload("res://Script/inventory/inventory_index.gd")
 const ITEM_LOCATION_SCRIPT := preload("res://Script/inventory/item_location.gd")
 const WAREHOUSE_CONTAINER_SCRIPT := preload("res://Script/inventory/warehouse_container.gd")
+const FACTORY_CONTAINER_SCRIPT := preload("res://Script/inventory/factory_container.gd")
 const BACKPACK_CONTAINER_SCRIPT := preload("res://Script/inventory/backpack_container.gd")
 const EQUIPMENT_CONTAINER_SCRIPT := preload("res://Script/inventory/equipment_container.gd")
 const WEAPON_ATTACHMENT_CONTAINER_SCRIPT := preload("res://Script/inventory/weapon_attachment_container.gd")
@@ -29,6 +30,7 @@ static func ensure_data(save_data: SaveData) -> InventorySaveData:
 		_add_backpack_test_content(inventory)
 		_add_varied_backpack_test_content(inventory)
 		_add_armor_state_test_content(inventory)
+		_add_factory_test_content(inventory)
 		inventory.initial_content_created = true
 		inventory.starter_content_version = 6
 	elif inventory.starter_content_version < 2:
@@ -66,6 +68,8 @@ static func get_container(inventory: InventorySaveData, location: ItemLocation) 
 	match location.container_id:
 		ItemLocation.WAREHOUSE:
 			return WAREHOUSE_CONTAINER_SCRIPT.new(inventory)
+		ItemLocation.FACTORY:
+			return FACTORY_CONTAINER_SCRIPT.new(inventory)
 		ItemLocation.BACKPACK:
 			return BACKPACK_CONTAINER_SCRIPT.new(inventory, location.owner_id)
 		ItemLocation.EQUIPMENT:
@@ -82,6 +86,9 @@ static func get_item_location(inventory: InventorySaveData, item_uid: String) ->
 	var warehouse_position := int(item.get("position", -1))
 	if warehouse_position >= 0:
 		return ITEM_LOCATION_SCRIPT.warehouse(warehouse_position)
+	for factory_position in inventory.factory_items:
+		if str(inventory.factory_items[factory_position]) == item_uid:
+			return ITEM_LOCATION_SCRIPT.factory(int(factory_position))
 	for operator_id in inventory.operator_loadouts:
 		var loadout: Dictionary = inventory.operator_loadouts[operator_id]
 		for equipment_slot in (loadout.get("equipment", {}) as Dictionary):
@@ -585,7 +592,7 @@ static func organize(inventory: InventorySaveData) -> void:
 
 
 static func get_merge_level(item_data: Dictionary) -> int:
-	return maxi(1, int(item_data.get("merge_level", 1)))
+	return maxi(0, int(item_data.get("merge_level", 1)))
 
 
 static func _move_between_containers(inventory: InventorySaveData, source_location: ItemLocation, target_location: ItemLocation) -> bool:
@@ -656,13 +663,7 @@ static func _create_initial_content(inventory: InventorySaveData, player_data: P
 		"armor_light_component_05", "backpack_basic_01", "consumable_medkit_01", "consumable_adrenaline_01",
 		"material_metal_01", "material_metal_01", "material_textile_thread_01", "material_textile_thread_01",
 		"material_filter_cotton_01", "material_seed_pack_01",
-		"material_metal_01", "material_metal_01", "material_metal_01", "material_metal_01",
-		"material_textile_thread_01", "material_textile_thread_01", "material_textile_thread_01", "material_textile_thread_01",
-		"material_filter_cotton_01", "material_filter_cotton_01", "material_filter_cotton_01",
-		"material_seed_pack_01", "material_seed_pack_01", "material_seed_pack_01",
-		"consumable_medkit_01", "consumable_medkit_01", "consumable_medkit_01",
-		"consumable_adrenaline_01", "consumable_adrenaline_01",
-		"attachment_reflex_sight_01", "attachment_compensator_01", "attachment_light_stock_01",
+		"material_filter_cotton_01", "material_seed_pack_01",
 	]
 	if player_data and not player_data.equipped_item_ids.is_empty():
 		var saved_weapon := str(player_data.equipped_item_ids.get("weapon", ""))
@@ -716,6 +717,25 @@ static func _add_armor_state_test_content(inventory: InventorySaveData) -> void:
 	set_item_current_armor(inventory, str(damaged_armor.get("uid", "")), 18)
 	var damaged_helmet := _add_item_instance(inventory, "helmet_reinforced_shell_04")
 	set_item_current_armor(inventory, str(damaged_helmet.get("uid", "")), 4)
+
+
+static func _add_factory_test_content(inventory: InventorySaveData) -> void:
+	for item_id in [
+		"supply_textile_01", "supply_food_01", "supply_medical_01",
+		"supply_armor_01", "supply_helmet_01", "supply_water_01",
+	]:
+		for count in 2:
+			if _find_open_position(inventory) < 0:
+				return
+			_add_item_instance(inventory, item_id)
+	for item_id in [
+		"supply_textile_02", "supply_textile_02", "supply_food_02",
+		"supply_medical_03", "supply_armor_03", "supply_armor_03",
+		"supply_helmet_04", "supply_water_05",
+	]:
+		if _find_open_position(inventory) < 0:
+			return
+		_add_item_instance(inventory, item_id)
 
 
 static func _import_pending_items(inventory: InventorySaveData) -> void:
@@ -799,7 +819,7 @@ static func _add_item_instance(inventory: InventorySaveData, item_id: String) ->
 
 static func _find_or_add_item(inventory: InventorySaveData, item_id: String) -> Dictionary:
 	for item in inventory.warehouse_items:
-		if str(item.get("id", "")) == item_id:
+		if str(item.get("id", "")) == item_id and not inventory.factory_items.values().has(str(item.get("uid", ""))):
 			return item
 	return _add_item_instance(inventory, item_id)
 

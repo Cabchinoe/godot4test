@@ -1,0 +1,38 @@
+{
+  "textile": {
+    "name": "织物",
+    "produce_sfx": "factory_produce_textile",
+    "items": ["material_frayed_fiber_00", "material_textile_thread_01", "material_twisted_thread_02", "material_coarse_cloth_03", "material_dense_fabric_pack_04", "material_durable_canvas_pack_05", "backpack_modular_frame_06", "backpack_expedition_07", "backpack_tactical_pack_08"],
+    "packages": ["supply_textile_01", "supply_textile_02", "supply_textile_03", "supply_textile_04", "supply_textile_05"]
+  },
+  "food": {
+    "name": "食物",
+    "produce_sfx": "factory_produce_food",
+    "items": ["material_spoiled_crop_00", "consumable_red_berry_01", "consumable_clean_fruit_box_02", "consumable_dried_fruit_03", "consumable_compressed_ration_04", "consumable_calorie_meal_05", "consumable_field_meal_06", "consumable_squad_supply_07", "consumable_outpost_rations_08"],
+    "packages": ["supply_food_01", "supply_food_02", "supply_food_03", "supply_food_04", "supply_food_05"]
+  },
+  "medical": {
+    "name": "医疗",
+    "produce_sfx": "factory_produce_medical",
+    "items": ["material_herbal_residue_00", "material_grayleaf_herb_01", "consumable_dried_medicine_02", "consumable_debridement_dressing_03", "consumable_sterile_bandage_04", "consumable_medkit_01", "consumable_field_medical_case_06", "consumable_trauma_kit_07", "consumable_frontline_rescue_08"],
+    "packages": ["supply_medical_01", "supply_medical_02", "supply_medical_03", "supply_medical_04", "supply_medical_05"]
+  },
+  "armor": {
+    "name": "护甲",
+    "produce_sfx": "factory_produce_armor",
+    "items": ["material_damaged_armor_plate_00", "material_metal_01", "material_riveted_plate_02", "material_reinforced_plate_03", "material_impact_liner_04", "armor_light_component_05", "armor_modular_06", "armor_crystal_fiber_plate_07", "armor_outpost_defense_08"],
+    "packages": ["supply_armor_01", "supply_armor_02", "supply_armor_03", "supply_armor_04", "supply_armor_05"]
+  },
+  "helmet": {
+    "name": "头盔",
+    "produce_sfx": "factory_produce_helmet",
+    "items": ["material_damaged_helmet_shell_00", "helmet_salvaged_shell_01", "helmet_patched_shell_02", "helmet_cushion_liner_03", "helmet_reinforced_shell_04", "helmet_tactical_component_05", "helmet_modular_tactical_06", "helmet_crystal_fiber_07", "helmet_outpost_defense_08"],
+    "packages": ["supply_helmet_01", "supply_helmet_02", "supply_helmet_03", "supply_helmet_04", "supply_helmet_05"]
+  },
+  "water": {
+    "name": "净水",
+    "produce_sfx": "factory_produce_water",
+    "items": ["material_soiled_filter_00", "material_filter_cotton_01", "material_rough_filter_02", "material_active_filter_03", "material_pressure_filter_04", "material_purification_module_05", "material_portable_purifier_06", "material_community_water_unit_07", "material_crystal_purification_core_08"],
+    "packages": ["supply_water_01", "supply_water_02", "supply_water_03", "supply_water_04", "supply_water_05"]
+  }
+}

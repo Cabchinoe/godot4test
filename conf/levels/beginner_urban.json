@@ -38,7 +38,7 @@
       "capacity": 8,
       "columns": 4,
       "loot_table": "newbie_supply_crate",
-      "loot": ["material_metal_01", "material_textile_thread_01"],
+      "loot": ["material_metal_01", "material_textile_thread_01", "supply_textile_01", "supply_food_01"],
       "closed_texture_path": "res://Art/tilesets/urban_night/props/containers/supply_crate_closed_b.png",
       "opened_texture_path": "res://Art/tilesets/urban_night/props/containers/supply_crate_open_b.png",
       "empty_texture_path": "res://Art/tilesets/urban_night/props/containers/supply_crate_empty_b.png"
@@ -52,7 +52,7 @@
       "capacity": 8,
       "columns": 4,
       "loot_table": "newbie_medical_cache",
-      "loot": ["material_herbal_residue_00", "material_grayleaf_herb_01"],
+      "loot": ["material_herbal_residue_00", "material_grayleaf_herb_01", "supply_medical_01"],
       "closed_texture_path": "res://Art/tilesets/urban_night/props/containers/medical_locker_closed_b.png",
       "opened_texture_path": "res://Art/tilesets/urban_night/props/containers/medical_locker_open_b.png",
       "empty_texture_path": "res://Art/tilesets/urban_night/props/containers/medical_locker_empty_b.png"
@@ -66,7 +66,7 @@
       "capacity": 4,
       "columns": 2,
       "loot_table": "newbie_scrap",
-      "loot": ["material_frayed_fiber_00", "material_spoiled_crop_00"],
+      "loot": ["material_frayed_fiber_00", "material_spoiled_crop_00", "supply_armor_01", "supply_helmet_01"],
       "closed_texture_path": "res://Art/tilesets/urban_night/props/containers/trash_bin_closed_b.png",
       "opened_texture_path": "res://Art/tilesets/urban_night/props/containers/trash_bin_open_b.png",
       "empty_texture_path": "res://Art/tilesets/urban_night/props/containers/trash_bin_empty_b.png"
@@ -80,7 +80,7 @@
       "capacity": 4,
       "columns": 2,
       "loot_table": "newbie_vending_machine",
-      "loot": ["material_seed_pack_01", "material_filter_cotton_01"],
+      "loot": ["material_seed_pack_01", "material_filter_cotton_01", "supply_water_01"],
       "closed_texture_path": "res://Art/tilesets/urban_night/props/containers/vending_machine_closed_b.png",
       "opened_texture_path": "res://Art/tilesets/urban_night/props/containers/vending_machine_breached_b.png",
       "empty_texture_path": "res://Art/tilesets/urban_night/props/containers/vending_machine_empty_b.png"

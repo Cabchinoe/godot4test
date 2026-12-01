@@ -18,15 +18,21 @@ func register_provider(provider: SaveProvider) -> void:
 func unregister_provider(provider: SaveProvider) -> void:
 	_providers.erase(provider)
 
-func save(slot_id: int) -> void:
+func save(slot_id: int) -> bool:
 	var data := current_data if current_data else SaveData.new()
+	var previous_slot_id := data.slot_id
+	var previous_timestamp := data.timestamp
 	data.slot_id = slot_id
 	data.timestamp = Time.get_datetime_string_from_system()
 	for provider in _providers:
 		provider.write_to(data)
-	_write_data(slot_id, data)
+	if _write_data(slot_id, data) != OK:
+		data.slot_id = previous_slot_id
+		data.timestamp = previous_timestamp
+		return false
 	current_data = data
 	current_slot_id = slot_id
+	return true
 
 func save_current() -> bool:
 	if current_data == null or current_slot_id < 0:
@@ -44,9 +50,11 @@ func save_current_or_create() -> bool:
 		return save_current()
 	for slot_id in SLOT_COUNT:
 		if not slot_exists(slot_id):
-			save(slot_id)
-			return true
-	return false
+			return save(slot_id)
+	var slot_id := SLOT_COUNT
+	while DirAccess.dir_exists_absolute(_get_save_dir().path_join("slot_%d" % slot_id)):
+		slot_id += 1
+	return save(slot_id)
 
 func load(slot_id: int, force_reload: bool = false) -> SaveData:
 	return _load_slot(slot_id, force_reload)
@@ -80,7 +88,7 @@ func create_new_game() -> SaveData:
 	return current_data
 
 func delete_slot(slot_id: int) -> void:
-	var dir_path = SAVE_DIR + "slot_%d" % slot_id
+	var dir_path = _get_save_dir().path_join("slot_%d" % slot_id)
 	if not DirAccess.dir_exists_absolute(dir_path):
 		return
 	var dir = DirAccess.open(dir_path)
@@ -101,7 +109,26 @@ func slot_exists(slot_id: int) -> bool:
 
 func list_slots() -> Array:
 	var slots: Array = []
-	for i in SLOT_COUNT:
+	var slot_ids: Array[int] = []
+	for slot_id in SLOT_COUNT:
+		slot_ids.append(slot_id)
+	var extra_ids: Array[int] = []
+	var dir := DirAccess.open(_get_save_dir())
+	if dir:
+		dir.list_dir_begin()
+		var entry := dir.get_next()
+		while not entry.is_empty():
+			if dir.current_is_dir() and entry.begins_with("slot_"):
+				var suffix := entry.trim_prefix("slot_")
+				if suffix.is_valid_int():
+					var extra_id := int(suffix)
+					if extra_id >= SLOT_COUNT and str(extra_id) == suffix and slot_exists(extra_id):
+						extra_ids.append(extra_id)
+			entry = dir.get_next()
+		dir.list_dir_end()
+	extra_ids.sort()
+	slot_ids.append_array(extra_ids)
+	for i in slot_ids:
 		if slot_exists(i):
 			var data = ResourceLoader.load(_get_slot_path(i))
 			if data:
@@ -117,7 +144,10 @@ func has_current_data() -> bool:
 	return current_data != null
 
 func _get_slot_path(slot_id: int) -> String:
-	return SAVE_DIR + "slot_%d/" % slot_id + SAVE_FILE
+	return _get_save_dir().path_join("slot_%d" % slot_id).path_join(SAVE_FILE)
+
+func _get_save_dir() -> String:
+	return SAVE_DIR
 
 func _migrate(data: SaveData) -> SaveData:
 	if data.version < 2:
@@ -158,6 +188,10 @@ func _build_summary(data: SaveData) -> Dictionary:
 	return summary
 
 func _write_data(slot_id: int, data: SaveData) -> Error:
-	var dir_path = SAVE_DIR + "slot_%d/" % slot_id
-	DirAccess.make_dir_recursive_absolute(dir_path)
-	return ResourceSaver.save(data, dir_path + SAVE_FILE)
+	var path := _get_slot_path(slot_id)
+	var result := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if result == OK:
+		result = ResourceSaver.save(data, path)
+	if result != OK:
+		push_error("SaveManager: failed to save %s: %s" % [path, error_string(result)])
+	return result

@@ -952,7 +952,7 @@ Mixkit + Freesound 混合源(均 CC0 / Mixkit License)。**注意:实落为"步�
 | 9 | D5 | `sfx_item_merge_lv9.mp3` |
 | 10 | E5 | `sfx_item_merge_lv10.mp3` |
 
-- **接线**:`WarehouseScreen` 与 `BattleLoadoutPanel` 的配件安装 / 拆卸成功分支播 `attachment_install` / `attachment_remove`;绑定在 `conf/battle/sfx_bindings.json` 的 `default.*`。`sfx_item_merge_lv1~lv10` 绑定已就位,但仓库代码目前没有二合执行入口,尚无触发点。
+- **接线**:`WarehouseScreen` 与 `BattleLoadoutPanel` 的配件安装 / 拆卸成功分支播 `attachment_install` / `attachment_remove`;工厂二合成功按产出等级播放 `item_merge_lv1~lv8`。物资包产出的六类 cue 已预留空绑定，尚无音频文件。
 - **CC-BY 4.0**:允许商用、修改、再分发,但必须署名作者、附许可链接并注明修改;裁剪 / 降噪 / 转码不改变署名义务,不能靠后期处理规避。两条配件音正式发布前需写入 credits。
 - **B2 剩余(当时)**:`sfx_container_open` + 7 个医疗物品 `heal_sfx` 候选;其中 3 个已在 §6.16 收录。
 
