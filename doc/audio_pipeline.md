@@ -10,7 +10,7 @@
 
 | 项 | 状态 |
 |---|---|
-| 正式 SFX | ✅ **65 个 mp3 已落盘**（`Art/audio/sfx/`），已提交 |
+| 正式 SFX | ✅ **71 个 `sfx_*.mp3` 已落盘**（`Art/audio/sfx/`），含 6 条工厂资源包产出音效 |
 | BGM | 🟡 **4 个已落盘**（`bgm_main_menu.mp3` 91.5s 接在指挥中心；`bgm_boot_a.mp3` 62s + `bgm_boot_b.mp3` 49.2s **启动页随机播**；`bgm_battlefield.mp3` 34.7s 接在战场）。战场 `_ready` 里 `play(&"bgm_battlefield")`；仓库 / 交易行沿用进入时的状态。剩余需求见 `sfx_asset_manifest.md` §K |
 | 环境音 | ❌ **0 个**。需求 3 条（30s loop），见 `sfx_asset_manifest.md` §L |
 | 角色语音 | 🟡 **6 个文件已落盘**（`Art/audio/sfx/voice_benny_*.mp3`；3 条旧 32kHz/128kbps + `cutin_in_01` / `hit_01` 44.1kHz/256kbps + `bleed_01` 24kHz/96kbps 立体声，规格待统一） |

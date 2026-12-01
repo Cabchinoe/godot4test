@@ -70,7 +70,7 @@ Boot.tscn ──► MainMenu.tscn ──► CommandCenter.tscn（前哨指挥台
 | `Battlefield.tscn` | `Script/battlefield.gd` | 战场场景：回合制战棋、行动点、战斗遮罩、敌方行动演出、撤离结算。`_ready` 里 `BgmPlayer.play(&"bgm_battlefield")`，**战场播战场曲** |
 | `Base.tscn` | `Script/base.gd` | 旧版基地场景，保留移动与存读档入口 |
 | `Warehouse.tscn` | `Script/inventory/warehouse.gd` | 仓库工作台：容器拖拽、装备与武器配件 |
-| `Factory.tscn` | `Script/inventory/factory_screen.gd` | 工厂：仓库/生产区拖拽和双击转移、右键物资包产出、同级二合与路径展示 |
+| `Factory.tscn` | `Script/inventory/factory_screen.gd` | 工厂：仓库/生产区拖拽和双击转移、右键物资包产出及六类音效、同级二合与路径展示 |
 | `TradingPost.tscn` | `Script/trading_post.gd` | 交易行：仅售 Lv1 基础品，用于补缺防卡关 |
 
 自动加载（`project.godot`）：`ItemDB`、`SaveManager`、`EnemyDB`、`UiSfx`、`BgmPlayer`。
@@ -319,7 +319,7 @@ get_neighbors:
 ### 待开发
 
 - **战区搜打撤**：战斗与撤离核心流程已接入；后续扩展关卡、敌人、战利品与结果统计内容。
-- **基地生产**：温室种植、工厂任务扩建、居民援助订单、特勤处；资源包产出音效待制作。
+- **基地生产**：温室种植、工厂任务扩建、居民援助订单、特勤处。
 - **战斗深化**：距离档位与命中率/伤害、护甲耐久消耗、战术道具 `battle_effect_id` 效果。
 - **剧情与表现**：对话系统与立绘表情差分（`benny_face_<emotion>_01.png`）、贝妮战斗像素重制。
 - **经济与抽卡**：辉石碎片与共鸣池、订单声望体系。

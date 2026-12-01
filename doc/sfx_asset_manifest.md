@@ -1,6 +1,6 @@
 # 音效资产清单(SFX Asset Manifest)
 
-> 版本 v1.40(2026-10-21)· 配套 `Script/battle/battle_sfx.gd` + `conf/battle/sfx_bindings.json`
+> 版本 v1.41(2026-12-01)· 配套 `Script/battle/battle_sfx.gd` + `conf/battle/sfx_bindings.json`
 > 道具逐项音效需求见 [`doc/item_sfx_manifest.md`](item_sfx_manifest.md);Benny 台词与 TTS 资产见 [`doc/benny_voice_lines.md`](benny_voice_lines.md)。
 > 全表 cue 命名严格沿用 `BattleSfx.play(cue, context)` 现有约定,后续接音频时无需改 GDScript。
 > v1.1 修订:A.1 已落盘(2 个 cue,源 mp3 → ffmpeg 切 wav);补 §6 实测经验(AI 音频模型对纯工业音效的输出特点 + 切片策略)。
@@ -44,6 +44,7 @@
 > v1.38 修订(2026-10-20):**二合预制 8 个变体**——以 Lv1 C4 脆叮为基础,生成 `sfx_item_merge_lv1~lv8.mp3`,对应 C4 / D4 / E4 / F4 / G4 / A4 / B4 / C5;8 个 binding 已写入 `default.item_merge_lv*`。mp3 总数 55 → **62**。
 > v1.39 修订(2026-10-20):**二合备用 2 级**——追加 `sfx_item_merge_lv9.mp3`(D5)与 `sfx_item_merge_lv10.mp3`(E5),继续 C 大调;绑定同步到 `default.item_merge_lv9/lv10`。mp3 总数 62 → **64**。
 > v1.40 修订(2026-10-21):**新增启动页随机 BGM 2 条**——`bgm_boot_a`(62.0s,战斗向电子-管弦)/ `bgm_boot_b`(49.2s,工业电子向),均由音乐模型生成后转 MP3(48kHz/立体声/128kbps/-16 LUFS);`BgmPlayer` 新增 `play_random()`,`Boot._ready()` 随机选曲,`MainMenu` 保留启动曲继续放;BGM 已落盘 1 → **3**。同时记入**模型人声坑**:prompt 写 `no vocals/choir/humming` 反而更易出人声,改为开头 `Instrumental.` + 纯正面乐器名后 5 选 4 无人声;详见 §K.2 与 `audio_pipeline.md` 已知坑。
+> v1.41 修订(2026-12-01):**工厂资源包六类产出音效收录**——按用户试听选择的 CC0 素材处理并绑定；医疗与头盔取前 1 秒，六条均增响。详见 §6.20。
 
 ---
 
@@ -51,8 +52,8 @@
 
 | 项 | 值 |
 |---|---|
-| 总 cue 数 | **86**(当前有效 cue,已去重 D/M 的 `sfx_move_step_benny`;A.5 只保留 in;D/E/F/H/J 类已按 v1.27 收口) |
-| 已落盘 | **45 / 86 cue + 64 个 mp3**(A.1 turn_in/out 2 + A.2 开火 9 + A.3 未命中 2 + A.4 命中倒地 10 + C 类 UI 7 + D.7 移动悬停 1 + M 类脚步 6 + F 拾取/物品使用/二合/开箱 4 + H 武器装备/头甲背包/配件装拆 4;另有 `sfx_item_use` 3 个物品变体、`sfx_heal_tick` 7/7 个医疗物品变体、`sfx_item_adrenaline` 1 个、`sfx_item_merge` 10 个等级变体) |
+| 总 cue 数 | **92**（原清单 86 个，加工厂资源包产出 6 个） |
+| 已落盘 | **51 / 92 cue；71 个 `sfx_*.mp3`**（原清单已落盘 cue 45 个，加工厂资源包产出 6 个；变体按文件分别计数） |
 | 分类数 | **12**(A、C~M) |
 | 命名风格 | `sfx_<scene>_<verb>` / `bgm_<scene>` / `amb_<scene>` |
 | 采样规格(目标) | SFX 48kHz/16bit 单声道;BGM 48kHz/24bit 立体声;时长 ≤2.5s(SFX)/60~120s(BGM)/10~30s(loop 环境音) |
@@ -952,7 +953,7 @@ Mixkit + Freesound 混合源(均 CC0 / Mixkit License)。**注意:实落为"步�
 | 9 | D5 | `sfx_item_merge_lv9.mp3` |
 | 10 | E5 | `sfx_item_merge_lv10.mp3` |
 
-- **接线**:`WarehouseScreen` 与 `BattleLoadoutPanel` 的配件安装 / 拆卸成功分支播 `attachment_install` / `attachment_remove`;工厂二合成功按产出等级播放 `item_merge_lv1~lv8`。物资包产出的六类 cue 已预留空绑定，尚无音频文件。
+- **接线**:`WarehouseScreen` 与 `BattleLoadoutPanel` 的配件安装 / 拆卸成功分支播 `attachment_install` / `attachment_remove`;工厂二合成功按产出等级播放 `item_merge_lv1~lv8`。物资包产出的六类 cue 已绑定音频，详见 §6.20。
 - **CC-BY 4.0**:允许商用、修改、再分发,但必须署名作者、附许可链接并注明修改;裁剪 / 降噪 / 转码不改变署名义务,不能靠后期处理规避。两条配件音正式发布前需写入 credits。
 - **B2 剩余(当时)**:`sfx_container_open` + 7 个医疗物品 `heal_sfx` 候选;其中 3 个已在 §6.16 收录。
 
@@ -1009,6 +1010,24 @@ Mixkit + Freesound 混合源(均 CC0 / Mixkit License)。**注意:实落为"步�
 - **绑定**:`default.container_open → sfx_container_open`。
 - **接线**:`Battlefield._search_container()` 在 `BattleContainer.begin_search()` 返回 `opened_now = true` 时播放。
 - **B2 状态**:**完成**;下一批 B3 存档 / 商店 7 个 SFX。
+
+---
+
+### 6.20 工厂资源包产出音效（2026-12-01）
+
+六条均由用户从试听候选中选择，来源均为 Freesound CC0 1.0；原始预览和所有备选仍保留在 `_review/factory_open_20261201/`。医疗和头盔取前 1 秒，其余使用所选预览的完整时长；统一转为 48kHz / 单声道 / MP3 96kbps，尾部 35ms 淡出。为增加平均电平，使用峰值检测压缩并按峰值留余量；表中 RMS 增量按同样降混、截取后的源音计算。
+
+| 谱系 | 正式文件 | 来源 | 时长 | 样本峰值 | RMS 增量 |
+|---|---|---|---:|---:|---:|
+| 织物 | `sfx_factory_produce_textile.mp3` | [brandondelehoy #494797](https://freesound.org/people/brandondelehoy/sounds/494797/) | 0.335s | -2.25 dBFS | +23.60 dB |
+| 食物 | `sfx_factory_produce_food.mp3` | [Pizzazif #613717](https://freesound.org/people/Pizzazif/sounds/613717/) | 0.639s | -2.25 dBFS | +10.55 dB |
+| 医疗 | `sfx_factory_produce_medical.mp3` | [Rudmer_Rotteveel #591195](https://freesound.org/people/Rudmer_Rotteveel/sounds/591195/) | 1.000s | -1.54 dBFS | +6.17 dB |
+| 护甲 | `sfx_factory_produce_armor.mp3` | [loganzsound #784157](https://freesound.org/people/loganzsound/sounds/784157/) | 0.770s | -4.01 dBFS | +4.54 dB |
+| 头盔 | `sfx_factory_produce_helmet.mp3` | [vckhaze #380701](https://freesound.org/people/vckhaze/sounds/380701/) | 1.000s | -1.78 dBFS | +7.08 dB |
+| 净水 | `sfx_factory_produce_water.mp3` | [qubodup #792927](https://freesound.org/people/qubodup/sounds/792927/) | 0.393s | -2.01 dBFS | +9.62 dB |
+
+- 解码样本削波数均为 0；护甲文件样本峰值低于 §3 的 -1 dBFS 目标，保留此编码结果及余量。
+- `conf/battle/sfx_bindings.json` 的六个 `factory_produce_*` 指向对应文件，`FactoryScreen` 在右键产出成功时播放。
 
 ---
 

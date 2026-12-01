@@ -94,7 +94,7 @@ default.item_pickup -> sfx_item_pickup
 | 非医疗消耗品使用 | 物品 `use_sfx` | 食物 / 口粮 / 热量餐包各一条；肾上腺素仍走 `sfx_item_adrenaline` |
 | 医疗消耗品使用 | 物品 `heal_sfx` | 7 个医疗物品各一条；生效后另接 `voice_heal` |
 | 二合成功 | `sfx_item_merge` | 按产出等级选 C 大调音高 |
-| 工厂物资包产出 | `factory_produce_textile/food/medical/armor/helmet/water` | 六条谱系分别预留 cue；绑定为空，后续制作音效 |
+| 工厂物资包产出 | `factory_produce_textile/food/medical/armor/helmet/water` | 六条谱系分别绑定；右键产出成功时播放 |
 | 容器开启 | `sfx_container_open` | 只保留开箱，不做 search / empty 独立音 |
 | 进入商店 | `sfx_shop_open` | 推门铃 + 商贩招呼 |
 | 商店购买成功 | `sfx_shop_buy` | 交易行 |
@@ -143,7 +143,7 @@ default.item_pickup -> sfx_item_pickup
 
 ## 4. 生产状态
 
-### 4.1 已落盘(B1 + B2 通用项,2026-10-20)
+### 4.1 已落盘（B1、B2 与工厂产出）
 
 | cue / 物品 | 正式文件 | 来源 | 时长 | 授权 |
 |---|---|---|---:|---|
@@ -153,6 +153,12 @@ default.item_pickup -> sfx_item_pickup
 | `sfx_attachment_install` | `sfx_attachment_install.mp3` | Freesound smill.and.welson `G3 Bolt Slap (2)` | 0.348s | CC-BY 4.0 |
 | `sfx_attachment_remove` | `sfx_attachment_remove.mp3` | Freesound smill.and.welson `Stoner 63 Mag Out` | 0.710s | CC-BY 4.0 |
 | `sfx_item_merge` | `sfx_item_merge_lv1~lv10.mp3` | C4 脆叮 → C 大调 10 级预制(Lv9~Lv10 备用) | 0.358~0.395s | 自制 |
+| `factory_produce_textile` | `sfx_factory_produce_textile.mp3` | Freesound brandondelehoy #494797 | 0.335s | CC0 |
+| `factory_produce_food` | `sfx_factory_produce_food.mp3` | Freesound Pizzazif #613717 | 0.639s | CC0 |
+| `factory_produce_medical` | `sfx_factory_produce_medical.mp3` | Freesound Rudmer_Rotteveel #591195，取前 1 秒 | 1.000s | CC0 |
+| `factory_produce_armor` | `sfx_factory_produce_armor.mp3` | Freesound loganzsound #784157 | 0.770s | CC0 |
+| `factory_produce_helmet` | `sfx_factory_produce_helmet.mp3` | Freesound vckhaze #380701，取前 1 秒 | 1.000s | CC0 |
+| `factory_produce_water` | `sfx_factory_produce_water.mp3` | Freesound qubodup #792927 | 0.393s | CC0 |
 | `consumable_dried_medicine_02` | `sfx_heal_tick_consumable_dried_medicine_02.mp3` | Freesound AvillivA `Pills_1` | 0.543s | CC0 |
 | `consumable_debridement_dressing_03` | `sfx_heal_tick_consumable_debridement_dressing_03.mp3` | Freesound SecureSubset `Tape Bandages Rip` | 0.813s | CC0 |
 | `consumable_sterile_bandage_04` | `sfx_heal_tick_consumable_sterile_bandage_04.mp3` | Freesound Frostnox `Bandage Wrap Heal 1` ×2(120ms 间隔) | 1.164s | CC-BY 4.0 |
@@ -166,6 +172,8 @@ default.item_pickup -> sfx_item_pickup
 | `consumable_calorie_meal_05` | `sfx_item_use_consumable_calorie_meal_05.mp3` | Sonilo `Snack Wrapper Tear Open` | 0.511s | Sonilo Library License |
 
 > 全部 48kHz / 单声道 / MP3 96kbps,尾部 30ms 淡出。`sfx_equip_gear` 0.604s 超出 0.25~0.45s 目标,按选定候选原长保留。Sonilo 免费账号为 10 MP3/月、需署名、仅自有社交频道;游戏/商业使用需付费计划。
+>
+> 六条工厂音效为 48kHz / 单声道 / MP3 96kbps，尾部 35ms 淡出；来源、增响和客观检查详见 `sfx_asset_manifest.md` §6.20。
 
 ### 4.2 待生产
 
